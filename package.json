@@ -16,7 +16,7 @@
     "test:watch": "cross-env NODE_ENV=development jest --watch",
     "test:coverage": "cross-env NODE_ENV=development jest --coverage",
     "test:coverage:open": "open coverage/lcov-report/index.html",
-    "prettier": "prettier --config prettier.config.mjs --check --write './{app,components,config,context,db,hooks,pages,routes,server-actions,styles,test,types,utils}/**/*.{js,jsx,tsx,ts,json,css}'",
+    "prettier": "prettier --config prettier.config.mjs --check --write './{app,components,config,context,hooks,routes,styles,types,utils}/**/*.{js,jsx,tsx,ts,json,css}'",
     "deps:check": "pnpm outdated",
     "deps:update": "pnpm update --latest"
   },

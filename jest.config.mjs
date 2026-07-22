@@ -37,7 +37,6 @@ const config = {
     "@/types(.*)$": "<rootDir>/types/$1",
     "@/context(.*)$": "<rootDir>/context/$1",
     "@/hooks(.*)$": "<rootDir>/hooks/$1",
-    "@/db(.*)$": "<rootDir>/db/$1",
 
     // App Router dynamic routes - normalize path separators
     "^app/(.*)$": "<rootDir>/app/$1",
@@ -63,7 +62,6 @@ const config = {
     "context/**/*.{js,jsx,ts,tsx}",
     "hooks/**/*.{js,jsx,ts,tsx}",
     "utils/**/*.{js,jsx,ts,tsx}",
-    "db/**/*.{js,jsx,ts,tsx}",
 
     // Exclusions
     "!**/*.stories.{js,jsx,ts,tsx}",
