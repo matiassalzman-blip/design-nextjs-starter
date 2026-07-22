@@ -6,7 +6,24 @@ description: Draft a plain-text handoff brief for the linked Knowledge Base — 
 This skill hands off **intent**, not documents. It does not open the KB, does not
 write into it, does not choose a layer or a file path. The KB's own `CLAUDE.md` and
 companion decide all of that when the brief arrives — it has more state on that repo
-than this session does.
+than this session does. The brief is context for the KB's agent to work from, not a
+draft of the resulting doc.
+
+## When this skill runs
+
+The `kb_handoff_proactivity` value in `.claude/kb-link.local.json` (set once during
+`repo-init`) controls when this skill is volunteered:
+
+- `manual` — never volunteered. Only runs when the user asks directly
+  ("documentá esto en la KB", `/kb-handoff`, or an equivalent phrase).
+- `passive` (default) — `pre-pr-review` adds one reminder line to its output if the
+  branch touches feature-level work. The user decides whether to run this skill;
+  it doesn't run automatically.
+- `proactive` — suggested the moment a coherent unit of work looks done (feature
+  merged, flow closed), without waiting for `pre-pr-review`. Still a suggestion,
+  not an auto-run — the user has to say go before the brief is composed.
+
+If the file is missing or the field is unset, treat it as `passive`.
 
 ## Steps
 
@@ -32,7 +49,35 @@ than this session does.
    - **Relevant paths** in this repo — file paths, routes.
    - **Reference link** if any — Vercel preview, PR URL.
 
-3. **Layer signal** — a light heuristic, not a classification:
+3. **Capture screenshots when the change touches UI.** Design work is where this
+   skill helps most, and screenshots carry state the code diff can't.
+
+   Trigger the capture step whenever the branch modifies files under `app/**/page.tsx`,
+   `app/**/layout.tsx`, or `components/**`. If the change is pure config/docs/hooks
+   with no rendered surface, skip this step.
+
+   Steps:
+   - Identify the routes that changed. Map modified `app/**/page.tsx` paths back to
+     their URL (`app/entries/page.tsx` → `/entries`, `app/page.tsx` → `/`). If a
+     component change affects multiple routes, ask the user which route(s) to
+     capture rather than guessing.
+   - Check if a dev server is already running (`lsof -i :3000` or `curl -sf
+     http://localhost:3000 >/dev/null`). If not, start one in the background (`npm
+     run dev`) and wait for it to be reachable before capturing.
+   - Use Playwright headless Chromium (already installed in this repo) to capture a
+     full-page PNG per route at desktop viewport (1440×900). One shot per route is
+     enough for a handoff; don't fan out into every state unless the user asks.
+   - Save to `.context/kb-handoff/<YYYY-MM-DD-HHMM>/<route-slug>.png`. The
+     `.context/` directory is gitignored, so these stay local.
+   - If you started the dev server yourself, tear it down after capturing.
+
+   Include the absolute paths in the brief so the user can drag the files into the
+   next KB session's message. Do **not** copy screenshots into the KB repo from
+   this session — the KB session decides where assets live.
+
+4. **Layer signal and layer-crossing check.**
+
+   Layer heuristic — a light hint, not a classification:
    - If the summary reads mostly as "why does this exist / who is it for / what
      problem" → likely Layer 1 (Product), owned by PM. The KB companion may pause
      for a Layer 1 final before writing Layer 2.
@@ -41,33 +86,58 @@ than this session does.
    - If mixed, note it. Don't reclassify — add one line to the brief so nobody's
      surprised on the KB side.
 
-4. **Compose the brief.** Keep the language matching the user's — this team writes
-   bilingual (see the Git for Designers doc); mirror what they used in this session.
-   Plain text, no YAML frontmatter, no layer path guesses.
+   Layer-crossing check — before composing, skim `<kb_local_path>/layers/1-product/**/*.md`
+   for the feature name(s) touched in this change. If a Product-layer file already
+   describes something this design work modifies (e.g. changes the accepted behavior,
+   adds/removes a state that was spec'd, alters a rule), add a flag line to the brief:
+
+   > This change may diverge from the Product-layer spec at `<path>`.
+   > Confirm with the user whether the Product file should also be updated
+   > before writing anything at Layer 2.
+
+   The skill does not decide whether the Product file gets updated. That's a KB-side
+   call — the KB companion asks the user and handles it.
+
+5. **Compose the brief in English.** The receiving KB session is a fresh context;
+   English is the safe lingua franca even when this session was bilingual. Plain
+   text, no YAML frontmatter, no layer path guesses.
 
    Template:
    ```
-   Contexto: <prototype-repo-name> — prototipo de UI de alta fidelidad, sin backend.
-   Qué se construyó: <one-liner>
-   Detalle: <2–4 bullets: states, decisions, tradeoffs, discarded options>
-   Archivos/rutas relevantes: <paths>
-   Link de referencia: <preview or PR URL, or "no aplica">
-   Señal de capa: <"parece Layer 2" | "parece Layer 1" | "mixto — ver detalle">
+   Context: <prototype-repo-name> — high-fidelity UI prototype, no backend.
+   What was built: <one-liner>
 
-   Por favor reflejá esto en la KB siguiendo tus propias reglas de capas,
-   secuenciación y frontmatter. Si falta un Layer 1 final antes de que Layer 2
-   pueda cerrarse, avisame primero en vez de escribir.
+   Detail:
+   - <2–4 bullets covering states, decisions, tradeoffs, discarded options>
+
+   Relevant paths: <files, routes>
+   Reference link: <preview or PR URL, or "n/a">
+   Screenshots: <absolute paths from step 3, or "n/a">
+
+   Layer signal: <"looks like Layer 2" | "looks like Layer 1" | "mixed — see detail">
+   <optional layer-crossing flag line from step 4>
+
+   Please reflect this in the KB following your own layer, sequencing, and
+   frontmatter rules. If a Layer 1 final needs to be settled before Layer 2 can
+   close, flag it before writing.
+
+   This is a working handoff, not a final artifact. Do not promote anything to
+   `final/` without client review and approval — keep new content in `draft/`
+   until that's confirmed.
    ```
 
    `<prototype-repo-name>` comes from `basename "$(pwd)"` or the repo remote.
 
-5. **Deliver.** Show the composed brief to the user and tell them, in one line:
-   "Abrí una sesión de Claude Code en `<kb_local_path>` y pegá esto como primer
-   mensaje." Don't try to open a session there yourself — the copy-paste flow is the
-   supported one, and Claude Code sessions are per working directory. If the harness
-   this session is running under does support opening a subsession elsewhere, offer
-   it as an option, don't assume.
+6. **Deliver.** Show the composed brief to the user and tell them, in one line:
+   "Open a Claude Code session in `<kb_local_path>` and paste this as the first
+   message. Attach the screenshot files listed at the bottom." Don't try to open
+   a session there yourself — the copy-paste flow is the supported one, and Claude
+   Code sessions are per working directory. If the harness this session is running
+   under does support opening a subsession elsewhere, offer it as an option, don't
+   assume.
 
 Skip: choosing a layer, a file path, or a filename for the KB side. Skip: any write
-into the KB repo from this session — even reading `layers/**/final/*.md` from the KB
-is fine (context), but writing is the KB session's job.
+into the KB repo from this session — reading `layers/**/*.md` from the KB is fine
+(context, used for the layer-crossing check), but writing is the KB session's job.
+Skip: copying screenshots into the KB repo — the KB session decides where assets
+live.
