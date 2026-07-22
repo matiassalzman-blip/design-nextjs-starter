@@ -1,5 +1,7 @@
 "use client";
+import { Button } from "@/components/ui/button";
 import { Link } from "@/components/shared";
+import { useChronosSession } from "@/context/chronos-session";
 import appRoutes from "@/routes/appRoutes";
 import { MoonIcon, SunIcon } from "@heroicons/react/24/outline";
 import { useTheme } from "next-themes";
@@ -8,6 +10,7 @@ import { useEffect, useState } from "react";
 
 const Header = () => {
   const { theme, setTheme } = useTheme();
+  const { currentUser, logout } = useChronosSession();
   const [mounted, setMounted] = useState(false);
 
   // Prevent hydration mismatch by only rendering theme-dependent content after mount
@@ -39,6 +42,9 @@ const Header = () => {
               priority
             />
           </div>
+          <span className="font-heading text-lg font-semibold text-gray-900 dark:text-white">
+            Chronos
+          </span>
         </Link>
 
         {/* Right Section */}
@@ -64,14 +70,22 @@ const Header = () => {
             )}
           </button>
 
-          {/* User Avatar/Profile area (placeholder) */}
-          <div className="flex items-center space-x-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700">
-              <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
-                SC
+          {/* Current mock user */}
+          {currentUser && (
+            <div className="flex items-center space-x-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-200 dark:bg-gray-700">
+                <span className="text-sm font-medium text-gray-600 dark:text-gray-300">
+                  {currentUser.initials}
+                </span>
+              </div>
+              <span className="hidden text-sm text-gray-700 sm:inline dark:text-gray-300">
+                {currentUser.name}
               </span>
+              <Button variant="ghost" size="sm" onClick={logout}>
+                Switch user
+              </Button>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </header>
