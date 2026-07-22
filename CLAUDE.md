@@ -39,6 +39,24 @@ Keep that audience and goal in mind for every change.
   rules convention, there's no reason to gitignore this file or `.claude/`
   here, since the client never receives the repo (only a deployed link does).
 
+## Team rules
+
+Committed here (not left in a wiki) for the same reason the rest of this file is:
+the dev team inherits this exact context at hand-off. Add new team rules as their
+own file under `.claude/rules/` and import them below, rather than growing this
+file directly — keeps each rule's own history visible in `git log`.
+
+@.claude/rules/component-reuse.md
+@.claude/rules/git-workflow.md
+
+## Knowledge Base
+
+This prototype can be linked to a project Knowledge Base (KB) — a separate repo
+documenting product/design decisions in more depth than this codebase does on its
+own. If `.claude/kb-link.json` doesn't exist yet, run the `repo-init` skill. To
+reflect recent work here into the KB, run the `kb-handoff` skill — it hands off
+intent only; the KB's own rules decide how it gets documented.
+
 ## Structure worth knowing
 
 - `app/` — flat Next.js App Router routes (no i18n/locale segment).

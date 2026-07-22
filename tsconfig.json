@@ -34,13 +34,10 @@
       "@/hooks/*": ["hooks/*"],
       "@/public/*": ["public/*"],
       "@/routes/*": ["routes/*"],
-      "@/server-actions/*": ["server-actions/*"],
       "@/styles/*": ["styles/*"],
-      "@/test/*": ["test/*"],
       "@/types/*": ["types/*"],
       "@/utils/*": ["utils/*"],
       "@/images/*": ["public/assets/images/*"],
-      "@/db/*": ["db/*"],
       "@/lib/*": ["lib/*"]
     },
     "types": [
