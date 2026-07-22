@@ -54,9 +54,8 @@ two files that must stay in sync — `design.md` (the readable reference) and
    blank repo.
 
 4. **Generate `design.md` at the repo root.** Keep it basic — tokens and
-   component rules only, no philosophy or competitive-analysis work (that's
-   the personal `visual-language-init` skill's job, and it targets the
-   project KB's Layer 2, not this repo). Structure:
+   component rules only, no philosophy or competitive-analysis work (that
+   belongs in the project KB's Layer 2, not in this repo). Structure:
    - A one-line note at the top: source of these tokens (local variables /
      library variables / best-guess from screens) and the Figma file URL,
      so a future re-run knows what changed.
@@ -91,8 +90,8 @@ two files that must stay in sync — `design.md` (the readable reference) and
 
 ## Skip
 
-- Full philosophy/competitive-analysis work — that's `visual-language-init`,
-  and it targets the KB, not this repo.
+- Full philosophy/competitive-analysis work — that belongs in the project
+  KB's Layer 2, not in this repo.
 - Pixel-perfect extraction of every shadow/blur value from the Figma file if
   it doesn't cleanly map to a token — same principle as `from-figma`: flag
   the mismatch, prefer extending the token system over a one-off value.
