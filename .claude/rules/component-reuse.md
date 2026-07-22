@@ -11,6 +11,12 @@ purpose already exists in `components/ui/` (shadcn primitives) or
   `app/some-page/` signals "specific to this page." If it's actually generic,
   that's the wrong home for it.
 
+If a `design.md` exists at the project root (see `design-tokens-init`), check its
+Component Rules section before creating or extending a component — it documents
+shape/state conventions pulled from an existing Figma reference (e.g. buttons
+fully rounded vs. sharp corners), which matters as much as reusing the right
+primitive.
+
 ```
 ✅ Need a card with an image → check for an existing Card → add an `image` prop
 ✅ No card exists yet → create components/ui/card.tsx that covers the cases you need

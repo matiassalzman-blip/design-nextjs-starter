@@ -25,6 +25,10 @@ files — don't audit the whole repo.
    - Arbitrary Tailwind values (`\[.*px\]`, `\[#.*\]`) — same story.
    - Repeated string literals that look like copy — fine to hardcode (no i18n),
      but if the same string appears 3+ times, suggest a local constant.
+   - If `design.md` exists: whether it changed without `styles/globals.css`
+     changing, or vice versa, in this diff — the two are meant to move together
+     (see `design-tokens-init`), and one moving alone usually means someone
+     hand-edited instead of re-running the skill.
 
 3. **States** — for any new UI in the diff, check whether the flow needs loading,
    empty, error, or disabled states and whether they're present. Missing states are

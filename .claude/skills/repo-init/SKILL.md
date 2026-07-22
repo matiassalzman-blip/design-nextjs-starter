@@ -1,6 +1,6 @@
 ---
 name: repo-init
-description: First-time setup for a new prototype repo — links it to a project Knowledge Base (KB), either connecting to an existing KB repo or creating a new one from the db90 template, and checks the repo is connected to Vercel for automatic deploys. Records personal preferences too. Use when starting fresh work on this prototype, when `.claude/kb-link.json` is missing, when there's no Vercel project connected yet, or when the user says things like "no tengo la KB linkeada", "vincular la KB", "connect the KB", "set up the knowledge base for this project", "conectar Vercel", "set up deploys".
+description: First-time setup for a new prototype repo — links it to a project Knowledge Base (KB), either connecting to an existing KB repo or creating a new one from the db90 template, checks the repo is connected to Vercel for automatic deploys, and checks whether there's an existing Figma reference the project should visually align to. Records personal preferences too. Use when starting fresh work on this prototype, when `.claude/kb-link.json` is missing, when there's no Vercel project connected yet, or when the user says things like "no tengo la KB linkeada", "vincular la KB", "connect the KB", "set up the knowledge base for this project", "conectar Vercel", "set up deploys".
 ---
 
 Two-part setup: **project-level** (linking or creating the KB — done once per
@@ -155,3 +155,28 @@ per collaborator), so there's no personal file for it.
 Skip: setting up a custom domain, password protection, or environment variables —
 none of those are part of baseline setup. Add them per-client only if the engagement
 specifically needs them (see the README's "Deploying" section).
+
+## Part three: Figma design reference
+
+A blank prototype has no visual language of its own yet. If the client already has
+an existing Figma file — a design system, or just prior screens — this is where
+that gets captured, before any components get built that would otherwise need to
+be redone to match it.
+
+9. **Detect current state**: does `design.md` exist at the project root already?
+   - Present → a design reference is already set up. Confirm to the user and stop
+     (unless they explicitly want to re-sync it against an updated Figma file, in
+     which case hand off to `design-tokens-init` directly).
+   - Absent → continue to step 10.
+
+10. **Ask**: "¿Hay un archivo de Figma existente al que este proyecto deba
+    alinearse visualmente?" ("Is there an existing Figma file this project should
+    visually align to?")
+    - No → skip; nothing to do here. A visual language will emerge from the work
+      itself instead.
+    - Yes → hand off to the `design-tokens-init` skill, which collects the Figma
+      URL and 1–2 reference screens, generates `design.md`, and syncs its tokens
+      into `styles/globals.css`.
+
+Skip: re-running this for collaborators joining a project where `design.md`
+already exists — same idempotency principle as parts one and two above.
