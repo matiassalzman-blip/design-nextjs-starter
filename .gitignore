@@ -53,3 +53,6 @@ yarn-error.log*
 
 # vercel
 .vercel
+
+# personal KB link (path + preferences vary per collaborator — see repo-init skill)
+.claude/kb-link.local.json
