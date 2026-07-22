@@ -1,6 +1,6 @@
 ---
 name: repo-init
-description: Link this prototype to a project Knowledge Base (KB) — first-time setup that either connects to an existing KB repo or creates a new one from the db90 template, plus records personal preferences. Use when starting fresh work on this prototype, when `.claude/kb-link.json` is missing, or when the user says things like "no tengo la KB linkeada", "vincular la KB", "connect the KB", "set up the knowledge base for this project".
+description: First-time setup for a new prototype repo — links it to a project Knowledge Base (KB), either connecting to an existing KB repo or creating a new one from the db90 template, and checks the repo is connected to Vercel for automatic deploys. Records personal preferences too. Use when starting fresh work on this prototype, when `.claude/kb-link.json` is missing, when there's no Vercel project connected yet, or when the user says things like "no tengo la KB linkeada", "vincular la KB", "connect the KB", "set up the knowledge base for this project", "conectar Vercel", "set up deploys".
 ---
 
 Two-part setup: **project-level** (linking or creating the KB — done once per
@@ -105,3 +105,53 @@ try to create the repo via the web API from here.
 
 Skip: re-running the creation/linking flow (steps 3–5) for collaborators joining a
 project that's already linked — that's what step 2's routing is for.
+
+## Part two: Vercel deploys on merge
+
+Every prototype needs a stable "latest" preview link the client can revisit — that
+comes from Vercel auto-deploying `main` on every merge, not from someone remembering
+to run `vercel deploy` by hand. This is project-level (tied to the GitHub repo, not
+per collaborator), so there's no personal file for it.
+
+7. **Detect current state**: does `.vercel/project.json` exist? (`vercel link`
+   creates it; Next.js's default `.gitignore` already excludes `.vercel/`, so its
+   absence in git tells you nothing — check the actual file on disk.)
+   - Present → a Vercel project is already linked on this machine. Confirm to the
+     user and stop. (Note: this only proves *this machine* ran `vercel link`; it
+     doesn't prove the GitHub repo itself is connected for auto-deploy on merge —
+     if the user isn't sure, walk them through step 8's dashboard check anyway.)
+   - Absent → continue to step 8.
+
+8. **Connect the repo** — this creates a real, externally-visible Vercel project;
+   confirm with the user before running these (a `vercel login` prompt will open a
+   browser, which is expected):
+   ```bash
+   vercel login      # only if `vercel whoami` fails
+   vercel link       # associates this local repo with a Vercel project
+   vercel git connect
+   ```
+   `vercel git connect` is what wires the GitHub repo to Vercel so it deploys
+   automatically — without it, `vercel link` alone only sets up your local CLI,
+   and deploys still require manually running `vercel deploy`.
+
+   **If the user isn't sure any of this worked, or is doing it for the first time,
+   walk them through confirming it in the dashboard** (this is the part people miss):
+   - Open the project at `vercel.com/<team-or-username>/<project-name>`.
+   - **Settings → Git**: confirm a GitHub repo is connected, and that
+     **Production Branch** is set to `main`. This is what makes a merge to `main`
+     become a **Production** deployment (the stable client-facing link) instead of
+     just another preview.
+   - Any other branch or open PR deploys automatically as a **Preview** — no
+     extra setup needed for that part, it's automatic once Git is connected.
+   - **Settings → Domains**: the auto-generated `<project-name>.vercel.app` domain
+     always points at the latest Production deployment. That's the link to hand
+     the client — no custom domain needed unless the engagement specifically calls
+     for one.
+   - If deploys aren't showing up after a merge, the most common cause is the
+     GitHub App losing repo access (e.g. repo transferred to a new owner, like a
+     project moving out of a shared template repo into its own) — re-run
+     `vercel git connect` after a repo ownership change.
+
+Skip: setting up a custom domain, password protection, or environment variables —
+none of those are part of baseline setup. Add them per-client only if the engagement
+specifically needs them (see the README's "Deploying" section).
