@@ -41,9 +41,24 @@ Ask Claude to build it — the `new-page` and `from-figma` project skills in `.c
 
 This template deploys to [Vercel](https://vercel.com/) with zero config.
 
+**First-time setup for a new prototype repo:** run the `repo-init` skill — it now
+also checks whether this repo is connected to a Vercel project and walks through
+connecting it if not (`vercel link` + `vercel git connect`, plus confirming
+**Production Branch** is set to `main` in the Vercel dashboard).
+
+Once connected, deploys are automatic — no manual step needed for day-to-day work:
+
+- Every merge to `main` becomes a **Production** deployment at the project's
+  `<project-name>.vercel.app` domain. That's the one stable link to hand the
+  client — it always reflects the latest merged work.
+- Every other branch or open PR gets its own **Preview** deployment automatically,
+  useful for sharing early progress before something merges.
+
+You can still trigger a one-off preview manually if you want to share work before
+opening a PR:
+
 ```bash
-vercel          # first time only: link the project
-vercel deploy   # preview deployment — share this link with the client
+vercel deploy
 ```
 
 Preview links are open by default (no password protection) — add protection per-project if a specific client engagement needs it. Promote to production only at hand-off time, if needed.

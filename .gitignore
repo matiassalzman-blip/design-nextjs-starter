@@ -56,3 +56,6 @@ yarn-error.log*
 
 # personal KB link (path + preferences vary per collaborator — see repo-init skill)
 .claude/kb-link.local.json
+
+# local scratch for agent/skill outputs (kb-handoff screenshots, etc.)
+.context/

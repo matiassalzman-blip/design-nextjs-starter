@@ -21,6 +21,10 @@ page or component here.
    - Components (buttons, inputs, cards, dialogs, tabs, etc.) → check
      `components/ui/` (shadcn) first. Only build a new component if nothing
      there fits the pattern.
+   - If `design.md` exists at the project root (see `design-tokens-init`),
+     check its Component Rules section too — shape/state conventions (e.g.
+     pill-shaped vs. sharp-cornered buttons) pulled from the project's
+     Figma reference, which a token lookup alone won't surface.
 3. Build the page/component using the existing app conventions (see the
    `new-page` skill for routing/shell conventions).
 4. If a Code Connect mapping exists for the client's Figma library, use it
